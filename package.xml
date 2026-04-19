@@ -1,24 +1,25 @@
 <?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>wall_follower</name>
-  <version>0.0.0</version>
-  <description>ROS2 package for wall following and search/navigation challenge development</description>
-  <maintainer email="user@todo.todo">user</maintainer>
-  <license>TODO: License declaration</license>
-
-  <buildtool_depend>ament_python</buildtool_depend>
-
-  <depend>rclpy</depend>
-  <depend>std_msgs</depend>
-  <depend>geometry_msgs</depend>
-  <depend>sensor_msgs</depend>
-  <depend>nav_msgs</depend>
-  <depend>tf2_ros</depend>
-  <depend>vision_msgs</depend>
-  <depend>visualization_msgs</depend>
-  <depend>tf2_geometry_msgs</depend>
+  <version>1.0.0</version>
+  <description>SNC Challenge: Navigation, Path Tracking, and Hazard Detection</description>
+  <maintainer email="your.email@student.rmit.edu.au">Your Name</maintainer>
+  <license>RMIT IP - Not for public release</license>
 
   <export>
     <build_type>ament_python</build_type>
-  </export>
+
+    <exec_depend>rclpy</exec_depend>
+    <exec_depend>geometry_msgs</exec_depend>
+    <exec_depend>nav_msgs</exec_depend>
+    <exec_depend>sensor_msgs</exec_depend>
+    <exec_depend>std_msgs</exec_depend>
+    <exec_depend>visualization_msgs</exec_depend>
+    <exec_depend>tf2_ros</exec_depend>
+    <exec_depend>tf2_geometry_msgs</exec_depend>
+    <exec_depend>ros2launch</exec_depend>
+    <exec_depend>aiil_rosbot_demo</exec_depend>
+    <exec_depend>find_object_2d</exec_depend>
+</export>
 </package>

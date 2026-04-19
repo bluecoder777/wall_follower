@@ -5,7 +5,7 @@ import math
 import rclpy
 from rclpy.node import Node
 
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import TwistStamped
 from nav_msgs.msg import Path
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String, Empty
@@ -16,10 +16,10 @@ class NavigationLogic(Node):
     def __init__(self):
         super().__init__('navigation_logic')
 
-        self.cmd_vel_topic = '/cmd_vel'
+        self.cmd_vel_topic = '/cmd_vel_nav'
         self.scan_topic = '/scan'
 
-        self.cmd_pub = self.create_publisher(Twist, self.cmd_vel_topic, 10)
+        self.cmd_pub = self.create_publisher(TwistStamped, self.cmd_vel_topic, 10)
         self.status_pub = self.create_publisher(String, '/snc_status', 10)
 
         self.scan_sub = self.create_subscription(
@@ -61,7 +61,7 @@ class NavigationLogic(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
 
         self.map_frame = 'map'
-        self.base_frame = 'base_footprint'
+        self.base_frame = 'base_link'
 
         self.started = False
         self.return_home = False
@@ -126,9 +126,11 @@ class NavigationLogic(Node):
         self.scan_ready = True
 
     def publish_cmd(self, linear: float = 0.0, angular: float = 0.0) -> None:
-        msg = Twist()
-        msg.linear.x = linear
-        msg.angular.z = angular
+        msg = TwistStamped()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = self.base_frame
+        msg.twist.linear.x = linear
+        msg.twist.angular.z = angular
         self.cmd_pub.publish(msg)
 
     def stop_robot(self) -> None:
@@ -228,16 +230,14 @@ class NavigationLogic(Node):
         target_angle = math.atan2(dy, dx)
         angle_error = self.normalize_angle(target_angle - robot_yaw)
 
-        twist = Twist()
-
         if abs(angle_error) > 0.6:
-            twist.linear.x = 0.0
-            twist.angular.z = 0.2 if angle_error > 0.0 else -0.2
+            linear = 0.0
+            angular = 0.2 if angle_error > 0.0 else -0.2
         else:
-            twist.linear.x = 0.05
-            twist.angular.z = max(-0.15, min(0.15, 0.5 * angle_error))
+            linear = 0.05
+            angular = max(-0.15, min(0.15, 0.5 * angle_error))
 
-        self.cmd_pub.publish(twist)
+        self.publish_cmd(linear, angular)
         self.publish_status(
             f'Returning home: waypoint {self.current_goal_index + 1}/{len(self.return_path)}'
         )

@@ -37,7 +37,7 @@ class PathTracker(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
 
         self.map_frame = 'map'
-        self.base_frame = 'base_footprint'
+        self.base_frame = 'base_link'
 
         self.started = False
         self.return_mode = False
